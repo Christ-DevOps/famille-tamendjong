@@ -1,0 +1,21 @@
+import Navbar from '@/app/components/Navbar';
+import Hero from '@/app/components/Hero';
+import Histoire from '@/app/components/Histoire';
+import Apropos from '@/app/components/Apropos';
+import Feedback from '@/app/components/Feedback';
+import Footer from '@/app/components/Footer';
+
+export default function LandingPage() {
+  return (
+    <>
+      <Navbar />
+      <main>
+        <Hero />
+        <Histoire />
+        <Apropos />
+        <Feedback />
+      </main>
+      <Footer />
+    </>
+  );
+}

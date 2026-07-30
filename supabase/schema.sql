@@ -38,23 +38,24 @@ create table if not exists people (
   -- LE LIEN GÉNÉALOGIQUE (le coeur du modèle)
   pere_id           uuid references people(id) on delete set null,
   mere_id           uuid references people(id) on delete set null,
-  pere_nom          text,   -- fallback texte si le parent n'est pas encore enregistré
+  pere_nom          text,
   mere_nom          text,
   branch_id         uuid references branches(id) on delete set null,
-  generation        int,    -- 0 = Papa Tamendjong. Dérivé, jamais demandé à l'utilisateur.
+  generation        int,    -- 0 = GrandPere Tamendjong. Dérivé, jamais demandé à l'utilisateur.
 
   -- contexte familial
   rang_fratrie      int,
   conjoints         text,
-  enfants           text,   -- noms en texte libre : sert au recoupement plus tard
+  enfants           text,
 
   -- contact
   telephone         text,
   ville             text,
+  quartier          text,
   pays              text default 'Cameroun',
   profession        text,
 
-  -- mémoire familiale (matière première du résumé IA)
+  -- mémoire familiale
   anecdote          text,
 
   -- traçabilité de la saisie
@@ -69,16 +70,17 @@ create table if not exists people (
                     check (statut in ('a_verifier','valide','doublon','rejete'))
 );
 
+-- union_id et par_alliance sont ajoutées par migration-complete.sql, avec
+-- la table unions dont union_id dépend (une génalogie polygame : chaque
+-- mariage porte un rang, un enfant pointe vers l'union dont il est issu).
+
 create index if not exists people_pere_idx   on people(pere_id);
 create index if not exists people_mere_idx   on people(mere_id);
 create index if not exists people_branch_idx on people(branch_id);
 create index if not exists people_gen_idx    on people(generation);
 
 -- ---------------------------------------------------------------------
--- VUE RÉCURSIVE : recalcule la génération depuis la racine.
--- Sert d'audit / de réparation quand des parents sont rattachés après coup.
---   update people p set generation = t.generation
---   from people_tree t where t.id = p.id and p.generation is distinct from t.generation;
+-- VUE RÉCURSIVE
 -- ---------------------------------------------------------------------
 create or replace view people_tree as
 with recursive tree as (
@@ -89,7 +91,7 @@ with recursive tree as (
   select p.id, t.generation + 1
   from people p
   join tree t on (p.pere_id = t.id or p.mere_id = t.id)
-  where t.generation < 12          -- garde-fou anti-boucle
+  where t.generation < 12
 )
 select id, min(generation) as generation
 from tree
@@ -97,8 +99,6 @@ group by id;
 
 -- ---------------------------------------------------------------------
 -- SÉCURITÉ
--- Personne ne lit la table depuis le navigateur. Toutes les lectures
--- passent par les routes API avec la clé service_role.
 -- ---------------------------------------------------------------------
 alter table people   enable row level security;
 alter table branches enable row level security;
@@ -106,7 +106,6 @@ alter table branches enable row level security;
 
 -- ---------------------------------------------------------------------
 -- STOCKAGE DES PHOTOS
--- Le navigateur téléverse directement ici avec la clé anon.
 -- ---------------------------------------------------------------------
 insert into storage.buckets (id, name, public)
 values ('photos','photos', true)

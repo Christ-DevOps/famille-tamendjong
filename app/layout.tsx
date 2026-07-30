@@ -1,24 +1,20 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque } from 'next/font/google';
+import Providers from '@/app/components/Providers';
 import './globals.css';
 
-// Une seule police web, poids limités, sous-ensemble latin.
-// Tout le corps de texte utilise les polices système : zéro octet à charger.
-const titre = Bricolage_Grotesque({
-  subsets: ['latin'],
-  weight: ['700'],
-  display: 'swap',
-  variable: '--police-titre',
-});
-
 export const metadata: Metadata = {
-  title: 'Famille Tamendjong — Recensement',
+  title: 'Famille Tamendjong — Héritage Numérique',
   description:
-    "Enregistrez-vous pour reconstituer l'arbre généalogique de la famille depuis Papa Tamendjong.",
+    'Préserver l’histoire de la famille Tamendjong depuis GrandPere Tamendjong. Réunion générale annuelle • Bamena • Cameroun.',
+  icons: {
+    icon: '/bamena-goat.png',
+    apple: '/bamena-goat.png',
+  },
   openGraph: {
-    title: 'Famille Tamendjong — Recensement',
-    description: 'Quelques minutes pour inscrire votre nom dans l’arbre de la famille.',
+    title: 'Famille Tamendjong — Héritage Numérique',
+    description: 'Célébrons nos racines. Préservons notre héritage.',
     locale: 'fr_CM',
+    images: [{ url: '/bamena-goat.png', alt: 'Famille Tamendjong — Bamena' }],
   },
 };
 
@@ -26,13 +22,15 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#16224F',
+  themeColor: '#102b50',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
-      <body className={titre.variable}>{children}</body>
+    <html lang="fr" data-scroll-behavior="smooth">
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

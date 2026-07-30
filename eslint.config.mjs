@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Dossiers sources d'origine, gardés hors du projet compilé.
+    "tamendjong assets/**",
+    "tamendjong assets2/**",
   ]),
 ]);
 

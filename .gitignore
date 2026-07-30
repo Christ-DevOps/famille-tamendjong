@@ -32,6 +32,11 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# dossiers sources d'origine (le code a été copié dans app/, lib/, supabase/)
+/tamendjong assets/
+/tamendjong assets2/
 
 # vercel
 .vercel
