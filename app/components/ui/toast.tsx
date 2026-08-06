@@ -48,18 +48,18 @@ const ICONS = {
   warning: WifiOff,
 };
 
-const STYLES: Record<ToastTone, string> = {
-  error: 'border-red-200 bg-white text-ink',
-  success: 'border-emerald-200 bg-white text-ink',
-  info: 'border-line bg-white text-ink',
-  warning: 'border-amber-200 bg-white text-ink',
+const ACCENT: Record<ToastTone, string> = {
+  error: 'text-rose-600',
+  success: 'text-emerald-600',
+  info: 'text-[#102b50]',
+  warning: 'text-amber-600',
 };
 
-const ACCENT: Record<ToastTone, string> = {
-  error: 'text-red-600',
-  success: 'text-success',
-  info: 'text-blue',
-  warning: 'text-amber-600',
+const RING: Record<ToastTone, string> = {
+  error: 'ring-rose-200/80',
+  success: 'ring-emerald-200/80',
+  info: 'ring-slate-200/80',
+  warning: 'ring-amber-200/80',
 };
 
 let idSeq = 0;
@@ -76,7 +76,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       const id = `toast-${++idSeq}-${Date.now()}`;
       const tone = toast.tone ?? 'info';
       const item: ToastItem = { id, tone, ...toast };
-      setToasts((prev) => [...prev.slice(-4), item]);
+      setToasts((prev) => [...prev.slice(-2), item]);
       const duration = toast.duration ?? (tone === 'error' ? 6000 : 4000);
       if (duration > 0) {
         window.setTimeout(() => dismiss(id), duration);
@@ -112,7 +112,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [push, dismiss]
   );
 
-  // Signale les coupures / retours réseau globalement
   useEffect(() => {
     const onOffline = () =>
       api.warning(
@@ -129,52 +128,82 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     };
   }, [api]);
 
+  const visible = toasts.length > 0;
+
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div
-        className="pointer-events-none fixed inset-x-0 top-0 z-[100] flex flex-col items-center gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:items-end sm:pr-4"
-        aria-live="polite"
-        aria-relevant="additions"
-      >
-        <AnimatePresence initial={false}>
-          {toasts.map((t) => {
-            const Icon = t.tone === 'warning' && t.title === 'Hors ligne' ? WifiOff : ICONS[t.tone];
-            return (
-              <motion.div
-                key={t.id}
-                layout
-                initial={{ opacity: 0, y: -12, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                className={cn(
-                  'pointer-events-auto flex w-full max-w-sm gap-3 rounded-2xl border px-4 py-3 shadow-[0_12px_32px_rgba(16,43,80,0.14)]',
-                  STYLES[t.tone]
-                )}
-                role="status"
-              >
-                <Icon className={cn('mt-0.5 h-5 w-5 shrink-0', ACCENT[t.tone])} aria-hidden />
-                <div className="min-w-0 flex-1">
-                  {t.title && (
-                    <p className="text-sm font-bold text-navy">{t.title}</p>
-                  )}
-                  {t.description && (
-                    <p className="mt-0.5 text-sm leading-snug text-muted">{t.description}</p>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => dismiss(t.id)}
-                  className="shrink-0 rounded-lg p-1 text-muted hover:bg-cream hover:text-navy"
-                  aria-label="Fermer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
-      </div>
+
+      <AnimatePresence>
+        {visible && (
+          <motion.div
+            key="toast-veil"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center px-4"
+            aria-live="polite"
+            aria-relevant="additions"
+          >
+            {/* Fond flou / fluide derrière le toast */}
+            <div
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(16,43,80,0.28),rgba(10,29,56,0.18)_45%,transparent_75%)] backdrop-blur-[6px]"
+              aria-hidden
+            />
+            <div className="toast-flow-bg pointer-events-none absolute inset-0 opacity-70" aria-hidden />
+
+            <div className="relative z-[101] flex w-full max-w-md flex-col items-center gap-3">
+              <AnimatePresence initial={false}>
+                {toasts.map((t) => {
+                  const Icon = t.tone === 'warning' && t.title === 'Hors ligne' ? WifiOff : ICONS[t.tone];
+                  return (
+                    <motion.div
+                      key={t.id}
+                      layout
+                      initial={{ opacity: 0, y: 16, scale: 0.94 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 10, scale: 0.96 }}
+                      transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                      className={cn(
+                        'pointer-events-auto flex w-full gap-3 rounded-2xl border border-white/50 px-5 py-4 shadow-[0_20px_50px_rgba(16,43,80,0.22)] ring-1',
+                        'bg-white/75 backdrop-blur-xl',
+                        RING[t.tone]
+                      )}
+                      role="status"
+                    >
+                      <div
+                        className={cn(
+                          'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/80 shadow-sm',
+                          ACCENT[t.tone]
+                        )}
+                      >
+                        <Icon className="h-5 w-5" aria-hidden />
+                      </div>
+                      <div className="min-w-0 flex-1 pt-0.5">
+                        {t.title && (
+                          <p className="text-sm font-bold tracking-tight text-[#102b50]">{t.title}</p>
+                        )}
+                        {t.description && (
+                          <p className="mt-0.5 text-sm leading-snug text-slate-600">{t.description}</p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => dismiss(t.id)}
+                        className="shrink-0 rounded-lg p-1.5 text-slate-400 transition hover:bg-white/70 hover:text-[#102b50]"
+                        aria-label="Fermer"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </ToastContext.Provider>
   );
 }

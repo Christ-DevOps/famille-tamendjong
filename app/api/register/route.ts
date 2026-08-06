@@ -125,11 +125,16 @@ export async function POST(req: Request) {
   let branchIdHerite: string | null = null;
   let unionId: string | null = null;
 
+  // Noms dénormalisés : le formulaire public vide pere_nom / mere_nom dès
+  // qu'un id est choisi — sans ça, la console admin n'affiche que « — ».
+  let pereNom = texte(parsed.data.pere_nom);
+  let mereNom = texte(parsed.data.mere_nom);
+
   const idsParents = [pereId, mereId].filter(Boolean) as string[];
   if (idsParents.length) {
     const { data: parents } = await admin
       .from("people")
-      .select("id, generation, par_alliance, branch_id")
+      .select("id, nom, prenoms, surnom, generation, par_alliance, branch_id")
       .in("id", idsParents);
 
     const niveaux = (parents ?? [])
@@ -140,6 +145,17 @@ export async function POST(req: Request) {
     const parentDeSang = (parents ?? []).find((p) => p.par_alliance === false);
     const autreParent = (parents ?? []).find((p) => p.par_alliance !== false);
     branchIdHerite = parentDeSang?.branch_id ?? autreParent?.branch_id ?? null;
+
+    const libelle = (p: { prenoms?: string | null; nom?: string | null; surnom?: string | null }) =>
+      [p.prenoms, p.nom].filter(Boolean).join(" ") + (p.surnom ? ` « ${p.surnom} »` : "");
+    if (pereId) {
+      const pere = (parents ?? []).find((p) => p.id === pereId);
+      if (pere) pereNom = libelle(pere) || pereNom;
+    }
+    if (mereId) {
+      const mere = (parents ?? []).find((p) => p.id === mereId);
+      if (mere) mereNom = libelle(mere) || mereNom;
+    }
   }
 
   if (pereId && mereId) {
@@ -199,8 +215,8 @@ export async function POST(req: Request) {
     annee_deces: anneeDeces,
     pere_id: pereId,
     mere_id: mereId,
-    pere_nom: texte(parsed.data.pere_nom),
-    mere_nom: texte(parsed.data.mere_nom),
+    pere_nom: pereNom,
+    mere_nom: mereNom,
     branch_id: texte(parsed.data.branch_id) ?? branchIdHerite,
     union_id: unionId,
     generation,

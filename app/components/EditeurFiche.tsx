@@ -1,7 +1,17 @@
 'use client';
 
-import { useState } from 'react';
-import { libelleGeneration, nomComplet, type Personne } from '@/lib/lineage';
+import { useRef, useState } from 'react';
+import {
+  estFemme,
+  estHomme,
+  libelleGeneration,
+  nomComplet,
+  type Personne,
+} from '@/lib/lineage';
+import { anneeDepuisDate, dateDepuisAnnee } from '@/lib/register-options';
+import { compresserPhoto } from '@/lib/register-defaults';
+import { browserClient } from '@/lib/supabaseBrowser';
+import { useToast } from '@/app/components/ui/toast';
 
 type Fiche = Record<string, any>;
 type Union = Record<string, any>;
@@ -10,6 +20,7 @@ type Branche = { id: string; label: string };
 const NEUF: Fiche = {
   nom: '', prenoms: '', surnom: '', sexe: '', vivant: true,
   annee_naissance: '', annee_deces: '', lieu_naissance: '',
+  photo_url: '',
   pere_id: '', mere_id: '', pere_nom: '', mere_nom: '',
   branch_id: '', union_id: '', rang_fratrie: '',
   conjoints: '', enfants: '', telephone: '', ville: '', quartier: '',
@@ -27,25 +38,84 @@ export default function EditeurFiche({
   onFerme: () => void;
   onEnregistre: () => void;
 }) {
+  const toast = useToast();
   const [f, setF] = useState<Fiche>(fiche ? { ...NEUF, ...fiche } : { ...NEUF });
   const [envoi, setEnvoi] = useState(false);
+  const [envoiPhoto, setEnvoiPhoto] = useState(false);
   const [erreur, setErreur] = useState('');
+  const [apercu, setApercu] = useState<string>(fiche?.photo_url ?? '');
+  const fichierRef = useRef<HTMLInputElement>(null);
   const creation = !fiche;
 
   const set = (k: string, v: any) => setF((p) => ({ ...p, [k]: v }));
 
-  const hommes = gens.filter((p) => p.sexe !== 'F' && p.id !== f.id);
-  const femmes = gens.filter((p) => p.sexe !== 'M' && p.id !== f.id);
+  const hommes = gens.filter((p) => estHomme(p.sexe) && p.id !== f.id);
+  const femmes = gens.filter((p) => estFemme(p.sexe) && p.id !== f.id);
+  // Personnes sans sexe connu : proposées dans les deux listes pour ne pas
+  // masquer une mère / un père mal renseigné.
+  const indeterminees = gens.filter(
+    (p) => !estHomme(p.sexe) && !estFemme(p.sexe) && p.id !== f.id,
+  );
+  const optionsPeres = [...hommes, ...indeterminees];
+  const optionsMeres = [...femmes, ...indeterminees];
+
+  function choisirParent(role: 'pere' | 'mere', id: string) {
+    if (role === 'pere') {
+      const p = gens.find((x) => x.id === id);
+      setF((prev) => ({
+        ...prev,
+        pere_id: id,
+        pere_nom: id && p ? nomComplet(p) : id ? prev.pere_nom : '',
+      }));
+      return;
+    }
+    const p = gens.find((x) => x.id === id);
+    setF((prev) => ({
+      ...prev,
+      mere_id: id,
+      mere_nom: id && p ? nomComplet(p) : id ? prev.mere_nom : '',
+    }));
+  }
+
+  async function choisirPhoto(file: File | undefined) {
+    if (!file || !file.type.startsWith('image/')) return;
+    setEnvoiPhoto(true);
+    setErreur('');
+    try {
+      const blob = await compresserPhoto(file);
+      setApercu(URL.createObjectURL(blob));
+      const chemin = `admin-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const { error } = await browserClient.storage
+        .from('photos')
+        .upload(chemin, blob, { contentType: 'image/jpeg', upsert: false });
+      if (error) throw error;
+      const { data } = browserClient.storage.from('photos').getPublicUrl(chemin);
+      set('photo_url', data.publicUrl);
+      toast.success('Photo mise à jour.', 'Photo');
+    } catch {
+      setErreur("La photo n'a pas pu être envoyée. Réessayez ou continuez sans.");
+      toast.error("Échec de l'envoi de la photo.");
+    } finally {
+      setEnvoiPhoto(false);
+      if (fichierRef.current) fichierRef.current.value = '';
+    }
+  }
 
   async function enregistrer() {
     if (!f.nom?.trim()) { setErreur('Le nom est obligatoire.'); return; }
     setEnvoi(true); setErreur('');
 
+    const pere = f.pere_id ? gens.find((p) => p.id === f.pere_id) : null;
+    const mere = f.mere_id ? gens.find((p) => p.id === f.mere_id) : null;
+
     const corps = {
       ...f,
       annee_naissance: f.annee_naissance ? Number(f.annee_naissance) : null,
-      annee_deces: f.annee_deces ? Number(f.annee_deces) : null,
+      annee_deces: f.vivant === false && f.annee_deces ? Number(f.annee_deces) : null,
       rang_fratrie: f.rang_fratrie ? Number(f.rang_fratrie) : null,
+      photo_url: f.photo_url || null,
+      pere_nom: f.pere_id ? (pere ? nomComplet(pere) : f.pere_nom || null) : (f.pere_nom || null),
+      mere_nom: f.mere_id ? (mere ? nomComplet(mere) : f.mere_nom || null) : (f.mere_nom || null),
     };
 
     try {
@@ -57,9 +127,16 @@ export default function EditeurFiche({
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error ?? 'Échec');
+      toast.success(
+        creation
+          ? `${f.nom} ${f.prenoms ?? ''} a été ajouté(e) à l’arbre.`
+          : `Les modifications de ${f.nom} ${f.prenoms ?? ''} sont enregistrées.`,
+        creation ? 'Fiche créée' : 'Fiche mise à jour',
+      );
       onEnregistre();
     } catch (e: any) {
       setErreur(e.message ?? "L'enregistrement a échoué.");
+      toast.fromError(e, "L'enregistrement a échoué.");
     } finally {
       setEnvoi(false);
     }
@@ -74,13 +151,18 @@ export default function EditeurFiche({
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
+      toast.success('La fiche a été supprimée.', 'Supprimée');
       onEnregistre();
     } catch (e: any) {
       setErreur(e.message);
+      toast.fromError(e, 'Suppression impossible.');
     } finally {
       setEnvoi(false);
     }
   }
+
+  const dateNaissance = dateDepuisAnnee(f.annee_naissance);
+  const dateDeces = dateDepuisAnnee(f.annee_deces);
 
   return (
     <div className="voile" onClick={(e) => e.target === e.currentTarget && onFerme()}>
@@ -104,6 +186,51 @@ export default function EditeurFiche({
 
         <section className="section">
           <h2>Identité</h2>
+
+          <div className="champ">
+            <label>Photo</label>
+            <div className="photo-zone">
+              {apercu || f.photo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={apercu || f.photo_url}
+                  alt=""
+                  className="vignette"
+                />
+              ) : (
+                <div className="placeholder">+</div>
+              )}
+              <div>
+                <label className="lien-fichier">
+                  {envoiPhoto ? 'Envoi…' : (apercu || f.photo_url) ? 'Changer la photo' : 'Ajouter une photo'}
+                  <input
+                    ref={fichierRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    hidden
+                    disabled={envoiPhoto}
+                    onChange={(e) => void choisirPhoto(e.target.files?.[0])}
+                  />
+                </label>
+                <small>Compressée automatiquement · JPEG</small>
+                {(apercu || f.photo_url) && (
+                  <button
+                    type="button"
+                    className="lien-fichier"
+                    style={{ display: 'block', marginTop: 6, background: 'none', border: 'none', padding: 0 }}
+                    onClick={() => {
+                      setApercu('');
+                      set('photo_url', '');
+                    }}
+                  >
+                    Retirer la photo
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
           <div className="duo">
             <div className="champ">
               <label>Nom *</label>
@@ -121,8 +248,8 @@ export default function EditeurFiche({
           <div className="champ">
             <label>Sexe</label>
             <div className="segments">
-              <button type="button" aria-pressed={f.sexe === 'M'} onClick={() => set('sexe', 'M')}>Homme</button>
-              <button type="button" aria-pressed={f.sexe === 'F'} onClick={() => set('sexe', 'F')}>Femme</button>
+              <button type="button" aria-pressed={f.sexe === 'M' || f.sexe === 'Homme'} onClick={() => set('sexe', 'M')}>Homme</button>
+              <button type="button" aria-pressed={f.sexe === 'F' || f.sexe === 'Femme'} onClick={() => set('sexe', 'F')}>Femme</button>
             </div>
           </div>
           <div className="champ">
@@ -134,15 +261,37 @@ export default function EditeurFiche({
           </div>
           <div className="duo">
             <div className="champ">
-              <label>Née en</label>
-              <input type="number" value={f.annee_naissance ?? ''} onChange={(e) => set('annee_naissance', e.target.value)} />
+              <label>
+                Date de naissance
+                <span className="aide">Calendrier — seule l’année est conservée</span>
+              </label>
+              <input
+                type="date"
+                value={dateNaissance}
+                min="1850-01-01"
+                max={new Date().toISOString().slice(0, 10)}
+                onChange={(e) => set('annee_naissance', anneeDepuisDate(e.target.value) ?? '')}
+              />
             </div>
             {!f.vivant && (
               <div className="champ">
-                <label>Décédée en</label>
-                <input type="number" value={f.annee_deces ?? ''} onChange={(e) => set('annee_deces', e.target.value)} />
+                <label>
+                  Date du décès
+                  <span className="aide">Calendrier — seule l’année est conservée</span>
+                </label>
+                <input
+                  type="date"
+                  value={dateDeces}
+                  min="1850-01-01"
+                  max={new Date().toISOString().slice(0, 10)}
+                  onChange={(e) => set('annee_deces', anneeDepuisDate(e.target.value) ?? '')}
+                />
               </div>
             )}
+          </div>
+          <div className="champ">
+            <label>Lieu de naissance</label>
+            <input type="text" value={f.lieu_naissance ?? ''} onChange={(e) => set('lieu_naissance', e.target.value)} />
           </div>
         </section>
 
@@ -166,9 +315,9 @@ export default function EditeurFiche({
 
           <div className="champ">
             <label>Père</label>
-            <select value={f.pere_id ?? ''} onChange={(e) => set('pere_id', e.target.value)}>
+            <select value={f.pere_id ?? ''} onChange={(e) => choisirParent('pere', e.target.value)}>
               <option value="">— Aucun / hors famille —</option>
-              {hommes.map((p) => (
+              {optionsPeres.map((p) => (
                 <option key={p.id} value={p.id}>
                   {nomComplet(p)}{p.generation != null ? ` (gén. ${p.generation})` : ''}
                 </option>
@@ -182,11 +331,11 @@ export default function EditeurFiche({
 
           <div className="champ">
             <label>Mère</label>
-            <select value={f.mere_id ?? ''} onChange={(e) => set('mere_id', e.target.value)}>
+            <select value={f.mere_id ?? ''} onChange={(e) => choisirParent('mere', e.target.value)}>
               <option value="">— Aucune / hors famille —</option>
-              {femmes.map((p) => (
+              {optionsMeres.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {nomComplet(p)}{p.generation != null ? ` (gén. ${p.generation})` : ''}
+                  {nomComplet(p)}{p.generation != null ? ` (gén. ${p.generation})` : ' (alliance)'}
                 </option>
               ))}
             </select>
@@ -275,11 +424,11 @@ export default function EditeurFiche({
           </div>
         </section>
 
-        <button className="principal" onClick={enregistrer} disabled={envoi}>
+        <button className="principal" onClick={() => void enregistrer()} disabled={envoi || envoiPhoto}>
           {envoi ? 'Enregistrement…' : creation ? 'Créer la fiche' : 'Enregistrer les modifications'}
         </button>
         {!creation && (
-          <button className="secondaire" style={{ color: 'var(--kola)' }} onClick={supprimer} disabled={envoi}>
+          <button className="secondaire" style={{ color: 'var(--kola)' }} onClick={() => void supprimer()} disabled={envoi}>
             Supprimer cette fiche
           </button>
         )}

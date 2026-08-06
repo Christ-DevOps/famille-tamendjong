@@ -59,6 +59,38 @@ function siPresent<T>(
  * admin — et les indicateurs de structure ne se modifient pas au fil de
  * l'eau.
  */
+/**
+ * Remplit pere_nom / mere_nom depuis les fiches liées quand un id est
+ * fourni sans nom (ou avec un nom vide). Évite les cases « — » dans l'admin.
+ */
+export async function denormaliserNomsParents(
+  champs: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const ids = [champs.pere_id, champs.mere_id].filter(
+    (id): id is string => typeof id === 'string' && id.length > 0,
+  );
+  if (!ids.length) return champs;
+
+  const { data } = await admin
+    .from('people')
+    .select('id, nom, prenoms, surnom')
+    .in('id', ids);
+
+  const libelle = (p: { prenoms?: string | null; nom?: string | null; surnom?: string | null }) =>
+    [p.prenoms, p.nom].filter(Boolean).join(' ') + (p.surnom ? ` « ${p.surnom} »` : '');
+
+  const out = { ...champs };
+  if (typeof champs.pere_id === 'string' && champs.pere_id) {
+    const pere = (data ?? []).find((x) => x.id === champs.pere_id);
+    if (pere && !texte(champs.pere_nom)) out.pere_nom = libelle(pere);
+  }
+  if (typeof champs.mere_id === 'string' && champs.mere_id) {
+    const mere = (data ?? []).find((x) => x.id === champs.mere_id);
+    if (mere && !texte(champs.mere_nom)) out.mere_nom = libelle(mere);
+  }
+  return out;
+}
+
 export function champsPersonne(body: Record<string, unknown>): Record<string, unknown> {
   const p: Record<string, unknown> = {};
   siPresent(body, 'nom', texte, p);

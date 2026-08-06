@@ -25,6 +25,25 @@ export const nomComplet = (p: Personne) =>
   (p.surnom ? ` « ${p.surnom} »` : "");
 
 /**
+ * Affiche le parent lié par id (cas le plus fréquent après le formulaire
+ * public, qui vide pere_nom / mere_nom dès qu'un id est choisi), sinon le
+ * nom saisi à la main.
+ */
+export function libelleParent(
+  id: string | null | undefined,
+  nomTexte: string | null | undefined,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  repertoire: Array<Record<string, any> | Personne>,
+): string {
+  if (id) {
+    const p = repertoire.find((x) => x?.id === id);
+    if (p?.nom) return nomComplet(p as Personne);
+  }
+  const manuel = (nomTexte ?? "").trim();
+  return manuel;
+}
+
+/**
  * Libellé de descendance.
  * 0 = l'ancêtre, 1 = fils/fille, 2 = petit-fils, 3 = arrière-petit-fils…
  */
