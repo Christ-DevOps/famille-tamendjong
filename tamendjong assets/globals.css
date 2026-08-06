@@ -1,0 +1,365 @@
+/* =====================================================================
+   FAMILLE TAMENDJONG — feuille de style unique
+   Direction : indigo ndop (le tissu des Grassfields) + or de raffia.
+   Une seule police web, chargée pour les titres seulement : sur un
+   réseau 3G à Bangangté, chaque fichier de police est une seconde
+   d'écran blanc.
+   ===================================================================== */
+
+:root {
+  --ndop-900: #0E1636;
+  --ndop-800: #16224F;
+  --ndop-700: #22347A;
+  --ndop-500: #4459AE;
+  --ndop-200: #C3CBE6;
+  --ndop-050: #EDF0F8;
+
+  --raffia:   #C8912B;
+  --raffia-l: #F0E0BB;
+  --kola:     #A33227;
+  --feuille:  #2F7D5B;
+
+  --papier:   #F7F8FC;
+  --craie:    #FFFFFF;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+
+  --pas: 4px;
+  --ombre: 0 1px 2px rgba(14, 22, 54, .06), 0 8px 24px rgba(14, 22, 54, .07);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--papier);
+  color: var(--ndop-900);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px;              /* jamais moins : lisible par un aîné de 70 ans */
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.enveloppe {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 20px 140px;
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+  background: var(--ndop-800);
+  color: var(--craie);
+  margin: 0 -20px 0;
+  padding: 28px 20px 22px;
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+.entete .oeil {
+  font-size: 12px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--raffia);
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.entete h1 {
+  font-family: var(--police-titre), Georgia, serif;
+  font-size: 30px;
+  line-height: 1.1;
+  margin: 0 0 10px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.entete p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ndop-200);
+}
+
+/* ---------- Le ruban de lignée : l'élément signature ---------- */
+.ruban {
+  background: var(--craie);
+  border: 1px solid var(--ndop-200);
+  border-left: 4px solid var(--raffia);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  margin: -14px 0 26px;
+  box-shadow: var(--ombre);
+}
+.ruban .chemin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ndop-500);
+}
+.ruban .noeud {
+  background: var(--ndop-050);
+  border-radius: 100px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+.ruban .noeud.vous {
+  background: var(--ndop-700);
+  color: var(--craie);
+  font-weight: 600;
+}
+.ruban .fleche { color: var(--ndop-200); }
+.ruban .titre-gen {
+  font-family: var(--police-titre), Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  margin: 10px 0 0;
+  color: var(--ndop-800);
+}
+.ruban .attente {
+  font-size: 14px;
+  color: var(--ndop-500);
+  margin: 0;
+}
+
+/* ---------- Sections ---------- */
+.section { margin: 26px 0 0; }
+.section > h2 {
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ndop-500);
+  font-weight: 700;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ndop-200);
+}
+
+/* ---------- Champs ---------- */
+.champ { margin-bottom: 16px; }
+.champ > label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.champ .aide {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ndop-500);
+  margin-top: 2px;
+}
+.champ .oblig { color: var(--kola); }
+
+input[type="text"], input[type="tel"], input[type="number"], select, textarea {
+  width: 100%;
+  min-height: 50px;                 /* cible tactile confortable */
+  padding: 13px 14px;
+  font-size: 16px;                  /* < 16px = iOS zoome au focus */
+  font-family: inherit;
+  color: var(--ndop-900);
+  background: var(--craie);
+  border: 1.5px solid var(--ndop-200);
+  border-radius: var(--r-sm);
+  appearance: none;
+}
+textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+select {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234459AE' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 38px;
+}
+input:focus, select:focus, textarea:focus, button:focus-visible {
+  outline: 3px solid var(--raffia-l);
+  outline-offset: 1px;
+  border-color: var(--ndop-700);
+}
+
+/* ---------- Choix segmentés (sexe, vivant, qui saisit) ---------- */
+.segments { display: flex; gap: 8px; }
+.segments button {
+  flex: 1;
+  min-height: 50px;
+  padding: 12px 8px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ndop-700);
+  background: var(--craie);
+  border: 1.5px solid var(--ndop-200);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.segments button[aria-pressed="true"] {
+  background: var(--ndop-700);
+  border-color: var(--ndop-700);
+  color: var(--craie);
+}
+
+/* ---------- Photo ---------- */
+.photo-zone {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: var(--craie);
+  border: 1.5px dashed var(--ndop-200);
+  border-radius: var(--r-md);
+}
+.photo-zone .vignette {
+  width: 66px; height: 66px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--ndop-050);
+  flex-shrink: 0;
+  border: 2px solid var(--raffia);
+}
+.photo-zone .placeholder {
+  width: 66px; height: 66px;
+  border-radius: 50%;
+  background: var(--ndop-050);
+  flex-shrink: 0;
+  display: grid; place-items: center;
+  color: var(--ndop-500);
+  font-size: 22px;
+}
+.lien-fichier {
+  font-size: 15px; font-weight: 600;
+  color: var(--ndop-700);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.photo-zone small { display: block; color: var(--ndop-500); font-size: 13px; margin-top: 2px; }
+
+/* ---------- Barre d'action fixe ---------- */
+.barre {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  background: rgba(247, 248, 252, .94);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--ndop-200);
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  z-index: 20;
+}
+.barre .dedans { max-width: 480px; margin: 0 auto; }
+.principal {
+  width: 100%;
+  min-height: 54px;
+  font: inherit; font-size: 17px; font-weight: 700;
+  color: var(--craie);
+  background: var(--ndop-700);
+  border: none;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.principal:disabled { background: var(--ndop-200); color: var(--ndop-500); cursor: default; }
+.secondaire {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 10px;
+  font: inherit; font-size: 16px; font-weight: 600;
+  color: var(--ndop-700);
+  background: transparent;
+  border: 1.5px solid var(--ndop-200);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+/* ---------- Messages ---------- */
+.erreur {
+  background: #FCEEEC;
+  border-left: 4px solid var(--kola);
+  color: #6E1F17;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+.info {
+  background: var(--raffia-l);
+  border-left: 4px solid var(--raffia);
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+/* ---------- Écran de confirmation ---------- */
+.merci { text-align: center; padding: 40px 0 0; }
+.merci .sceau {
+  width: 84px; height: 84px; margin: 0 auto 20px;
+  border-radius: 50%;
+  background: var(--ndop-700);
+  color: var(--raffia);
+  display: grid; place-items: center;
+  font-size: 38px;
+}
+.merci h2 {
+  font-family: var(--police-titre), Georgia, serif;
+  font-size: 26px; margin: 0 0 8px;
+}
+.merci .rang {
+  display: inline-block;
+  background: var(--ndop-050);
+  border: 1px solid var(--ndop-200);
+  border-radius: 100px;
+  padding: 8px 18px;
+  font-weight: 700;
+  color: var(--ndop-800);
+  margin: 6px 0 18px;
+}
+.merci p { color: var(--ndop-500); font-size: 15px; }
+
+/* ---------- Console admin ---------- */
+.admin-barre {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--ndop-800); color: var(--craie);
+  padding: 14px 16px;
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+}
+.admin-barre h1 {
+  font-family: var(--police-titre), Georgia, serif;
+  font-size: 18px; margin: 0; margin-right: auto;
+}
+.compteur {
+  background: var(--raffia); color: var(--ndop-900);
+  border-radius: 100px; padding: 3px 12px;
+  font-size: 14px; font-weight: 700;
+}
+.admin-barre button {
+  font: inherit; font-size: 14px; font-weight: 600;
+  padding: 9px 14px;
+  color: var(--ndop-800); background: var(--craie);
+  border: none; border-radius: var(--r-sm); cursor: pointer;
+}
+.admin-corps { padding: 16px; }
+.outils { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.outils input, .outils select { min-height: 44px; flex: 1 1 160px; }
+
+.tableau-cadre { overflow-x: auto; background: var(--craie); border-radius: var(--r-md); box-shadow: var(--ombre); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th {
+  text-align: left; padding: 12px;
+  background: var(--ndop-050);
+  font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ndop-500); white-space: nowrap;
+}
+td { padding: 11px 12px; border-top: 1px solid var(--ndop-050); vertical-align: middle; }
+td img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.puce {
+  display: inline-block; font-size: 12px; font-weight: 700;
+  background: var(--ndop-050); color: var(--ndop-700);
+  border-radius: 100px; padding: 2px 9px; white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  .admin-barre, .outils, .barre { display: none; }
+  body { background: #fff; font-size: 11px; }
+  table { font-size: 10px; }
+}
