@@ -1,5 +1,5 @@
 import { admin } from '@/lib/supabase';
-import { libelleGeneration } from '@/lib/lineage';
+import { libelleGeneration, libelleParent } from '@/lib/lineage';
 
 export type FicheComplete = {
   id: string;
@@ -60,7 +60,11 @@ export async function getFichesCompletes(): Promise<{
  * par tous les formats (JSON, Excel, Word, PDF) : un seul endroit à corriger
  * si un champ change.
  */
-export function aplatirFiche(p: FicheComplete, nomBranche: Map<string, string>): FicheAplati {
+export function aplatirFiche(
+  p: FicheComplete,
+  nomBranche: Map<string, string>,
+  repertoire: FicheComplete[] = [],
+): FicheAplati {
   return {
     Nom: p.nom,
     Prénoms: p.prenoms ?? '',
@@ -69,8 +73,8 @@ export function aplatirFiche(p: FicheComplete, nomBranche: Map<string, string>):
     Descendance: libelleGeneration(p.generation, p.sexe),
     Génération: p.generation ?? '',
     Lignée: p.branch_id ? (nomBranche.get(p.branch_id) ?? '') : '',
-    Père: p.pere_nom ?? '',
-    Mère: p.mere_nom ?? '',
+    Père: libelleParent(p.pere_id, p.pere_nom, repertoire.length ? repertoire : [p]),
+    Mère: libelleParent(p.mere_id, p.mere_nom, repertoire.length ? repertoire : [p]),
     'Rang fratrie': p.rang_fratrie ?? '',
     'Année naissance': p.annee_naissance ?? '',
     'Lieu naissance': p.lieu_naissance ?? '',

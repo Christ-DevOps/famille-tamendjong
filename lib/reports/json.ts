@@ -21,6 +21,6 @@ export async function buildJsonReport(): Promise<RapportJson | null> {
   return {
     genere_le: new Date().toISOString(),
     statistiques,
-    fiches: fiches.map((f) => aplatirFiche(f, nomBranche)),
+    fiches: fiches.map((f) => aplatirFiche(f, nomBranche, fiches)),
   };
 }

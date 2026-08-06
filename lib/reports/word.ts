@@ -4,7 +4,7 @@ import { getFichesCompletes, aplatirFiche } from './formatter';
 
 export async function generateFamilyWord(): Promise<Buffer> {
   const { fiches, nomBranche } = await getFichesCompletes();
-  const rows = fiches.map((f) => aplatirFiche(f, nomBranche));
+  const rows = fiches.map((f) => aplatirFiche(f, nomBranche, fiches));
 
   const tableRows: TableRow[] = [];
 

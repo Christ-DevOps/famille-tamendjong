@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { admin } from '@/lib/supabase';
 import { estAdmin } from '@/lib/admin-auth';
-import { champsPersonne, recalculerArbre } from '@/lib/admin-mutations';
+import { champsPersonne, denormaliserNomsParents, recalculerArbre } from '@/lib/admin-mutations';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,13 +18,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Requête illisible.' }, { status: 400 });
   }
 
-  const champs = champsPersonne(body);
+  const champs = await denormaliserNomsParents(champsPersonne(body));
   if (!champs.nom) {
     return NextResponse.json({ error: 'Le nom est obligatoire.' }, { status: 400 });
   }
 
-  const { data, error } = await admin.from('people').insert(champs).select().single();
-  if (error) {
+  const { data, error } = await admin.from('people').insert(champs).select().single();  if (error) {
     return NextResponse.json({ error: 'Création impossible.' }, { status: 500 });
   }
 

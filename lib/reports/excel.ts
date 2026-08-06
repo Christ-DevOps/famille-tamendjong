@@ -12,7 +12,7 @@ export async function generateFamilyExcel(): Promise<Buffer> {
 
   const worksheet = workbook.addWorksheet('Membres');
 
-  const rows = fiches.map((f) => aplatirFiche(f, nomBranche));
+  const rows = fiches.map((f) => aplatirFiche(f, nomBranche, fiches));
   if (rows.length > 0) {
     const headers = Object.keys(rows[0]);
     worksheet.columns = headers.map((header) => ({

@@ -21,11 +21,10 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
-import { libelleGeneration } from '@/lib/lineage';
+import { libelleGeneration, libelleParent } from '@/lib/lineage';
 import EditeurFiche from '../components/EditeurFiche';
 import Lignees from '../components/Lignees';
 import Logo from '../components/Logo';
-
 type Fiche = Record<string, any>;
 type Branche = { id: string; label: string };
 
@@ -89,12 +88,17 @@ export default function Admin() {
 
   const nomBranche = (id: string) => branches.find((b) => b.id === id)?.label ?? '';
 
+  const nomPere = (p: Fiche) => libelleParent(p.pere_id, p.pere_nom, fiches) || '—';
+  const nomMere = (p: Fiche) => libelleParent(p.mere_id, p.mere_nom, fiches) || '—';
+
   const visibles = useMemo(() => {
     const q = recherche.trim().toLowerCase();
     return fiches.filter((p) => {
       if (filtreGen !== '' && String(p.generation ?? '') !== filtreGen) return false;
       if (!q) return true;
-      return [p.nom, p.prenoms, p.surnom, p.ville, p.pere_nom, p.mere_nom, p.telephone]
+      const pere = libelleParent(p.pere_id, p.pere_nom, fiches);
+      const mere = libelleParent(p.mere_id, p.mere_nom, fiches);
+      return [p.nom, p.prenoms, p.surnom, p.ville, p.pere_nom, p.mere_nom, pere, mere, p.telephone]
         .filter(Boolean).join(' ').toLowerCase().includes(q);
     });
   }, [fiches, recherche, filtreGen]);
@@ -106,7 +110,8 @@ export default function Admin() {
       Descendance: libelleGeneration(p.generation, p.sexe),
       Génération: p.generation ?? '',
       Lignée: nomBranche(p.branch_id),
-      Père: p.pere_nom ?? '', Mère: p.mere_nom ?? '',
+      Père: libelleParent(p.pere_id, p.pere_nom, fiches),
+      Mère: libelleParent(p.mere_id, p.mere_nom, fiches),
       'Rang fratrie': p.rang_fratrie ?? '',
       'Année naissance': p.annee_naissance ?? '', 'Lieu naissance': p.lieu_naissance ?? '',
       Statut: p.vivant ? 'En vie' : 'Décédé(e)', 'Année décès': p.annee_deces ?? '',
@@ -443,8 +448,8 @@ export default function Admin() {
                           {nomBranche(p.branch_id) || '—'}
                         </td>
                         <td className="py-3 px-4 text-xs text-slate-600">
-                          <div><strong>P:</strong> {p.pere_nom || '—'}</div>
-                          <div><strong>M:</strong> {p.mere_nom || '—'}</div>
+                          <div><strong>P:</strong> {nomPere(p)}</div>
+                          <div><strong>M:</strong> {nomMere(p)}</div>
                         </td>
                         <td className="py-3 px-4 text-xs text-slate-600">
                           <div>{p.ville || '—'}</div>

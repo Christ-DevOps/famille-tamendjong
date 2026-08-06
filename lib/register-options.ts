@@ -52,3 +52,11 @@ export function anneeDepuisDate(iso: string | undefined | null) {
   const y = parseInt(iso.slice(0, 4), 10);
   return Number.isFinite(y) ? y : null;
 }
+
+/** Pour un <input type="date"> : une année seule devient le 1er janvier. */
+export function dateDepuisAnnee(annee: number | string | null | undefined): string {
+  if (annee === null || annee === undefined || annee === '') return '';
+  const y = typeof annee === 'number' ? annee : parseInt(String(annee), 10);
+  if (!Number.isFinite(y) || y < 1850 || y > 2100) return '';
+  return `${y}-01-01`;
+}

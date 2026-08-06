@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { admin } from '@/lib/supabase';
 import { estAdmin } from '@/lib/admin-auth';
-import { champsPersonne, estSonPropreParent, recalculerArbre } from '@/lib/admin-mutations';
+import {
+  champsPersonne,
+  denormaliserNomsParents,
+  estSonPropreParent,
+  recalculerArbre,
+} from '@/lib/admin-mutations';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,19 +25,20 @@ export async function PATCH(req: NextRequest, { params }: Contexte) {
     return NextResponse.json({ error: 'Requête illisible.' }, { status: 400 });
   }
 
-  const champs = champsPersonne(body);
-  if (estSonPropreParent(id, champs)) {
+  const champsBruts = champsPersonne(body);
+  if (estSonPropreParent(id, champsBruts)) {
     return NextResponse.json(
       { error: 'Une personne ne peut pas être son propre père ou sa propre mère.' },
       { status: 400 },
     );
   }
-  if ('nom' in champs && !champs.nom) {
+  if ('nom' in champsBruts && !champsBruts.nom) {
     return NextResponse.json({ error: 'Le nom est obligatoire.' }, { status: 400 });
   }
 
-  const { data, error } = await admin.from('people').update(champs).eq('id', id).select().single();
-  if (error) {
+  const champs = await denormaliserNomsParents(champsBruts);
+
+  const { data, error } = await admin.from('people').update(champs).eq('id', id).select().single();  if (error) {
     return NextResponse.json({ error: 'Mise à jour impossible.' }, { status: 500 });
   }
 
