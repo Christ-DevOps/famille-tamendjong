@@ -24,7 +24,7 @@ const NEUF: Fiche = {
   pere_id: '', mere_id: '', pere_nom: '', mere_nom: '',
   branch_id: '', union_id: '', rang_fratrie: '',
   conjoints: '', enfants: '', telephone: '', ville: '', quartier: '',
-  pays: 'Cameroun', profession: '', anecdote: '',
+  pays: 'Cameroun', profession: '', anecdote: '', biographie: '', origine_famille: '',
   par_alliance: false, statut: 'valide',
 };
 
@@ -415,6 +415,14 @@ export default function EditeurFiche({
           <div className="champ">
             <label>Mémoire de la famille</label>
             <textarea value={f.anecdote ?? ''} onChange={(e) => set('anecdote', e.target.value)} />
+          </div>
+          <div className="champ">
+            <label>Biographie <span className="aide">Récit plus long — utile pour les épouses et aînés</span></label>
+            <textarea value={f.biographie ?? ''} onChange={(e) => set('biographie', e.target.value)} />
+          </div>
+          <div className="champ">
+            <label>Famille d’origine</label>
+            <input type="text" value={f.origine_famille ?? ''} onChange={(e) => set('origine_famille', e.target.value)} />
           </div>
         </section>
 

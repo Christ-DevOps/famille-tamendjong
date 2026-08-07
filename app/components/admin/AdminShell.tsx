@@ -5,9 +5,11 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BarChart3,
+  Crown,
   GitFork,
   LogOut,
   Menu,
+  Newspaper,
   Users,
   X,
 } from 'lucide-react';
@@ -33,6 +35,18 @@ const NAV: NavItem[] = [
     label: 'Lignées',
     icon: GitFork,
     match: (p) => p === '/admin',
+  },
+  {
+    href: '/admin/heritage',
+    label: 'Héritage',
+    icon: Crown,
+    match: (p) => p.startsWith('/admin/heritage'),
+  },
+  {
+    href: '/admin/actualites',
+    label: 'Actualités',
+    icon: Newspaper,
+    match: (p) => p.startsWith('/admin/actualites'),
   },
   {
     href: '/admin/reports',

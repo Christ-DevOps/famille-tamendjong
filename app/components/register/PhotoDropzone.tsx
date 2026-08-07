@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type DragEvent } from 'react';
-import { Upload } from 'lucide-react';
+import { Camera, ImageIcon, RotateCcw, X } from 'lucide-react';
 import { browserClient } from '@/lib/supabaseBrowser';
 import { compresserPhoto } from '@/lib/register-defaults';
 import { cn } from '@/lib/utils';
@@ -24,8 +24,10 @@ export default function PhotoDropzone({
   onErreur,
   onBusy,
 }: Props) {
-  const fichierRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [rotation, setRotation] = useState(0);
 
   async function traiter(file: File | undefined) {
     if (!file || !file.type.startsWith('image/')) return;
@@ -34,6 +36,7 @@ export default function PhotoDropzone({
     try {
       const blob = await compresserPhoto(file);
       onApercu(URL.createObjectURL(blob));
+      setRotation(0);
       const chemin = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
       const { error } = await browserClient.storage
         .from('photos')
@@ -47,6 +50,8 @@ export default function PhotoDropzone({
       onUrl('');
     } finally {
       onBusy(false);
+      if (cameraRef.current) cameraRef.current.value = '';
+      if (galleryRef.current) galleryRef.current.value = '';
     }
   }
 
@@ -56,41 +61,108 @@ export default function PhotoDropzone({
     void traiter(e.dataTransfer.files?.[0]);
   }
 
+  function retirer() {
+    onApercu('');
+    onUrl('');
+    setRotation(0);
+  }
+
   return (
-    <Field label="Photo" hint="Facultatif · compressée pour le forfait mobile">
+    <Field label="Photo" hint="Facultatif · compressée automatiquement pour le mobile">
       <div
         className={cn(
-          'flex min-h-[150px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border bg-cotton px-4 py-5 text-center transition-colors',
+          'rounded-2xl border-2 border-dashed border-border bg-cotton px-4 py-5 transition-colors',
           dragOver && 'border-gold bg-gold/10',
           apercu && 'border-solid border-indigo-soft'
         )}
-        onClick={() => fichierRef.current?.click()}
         onDragOver={(e) => {
           e.preventDefault();
           setDragOver(true);
         }}
         onDragLeave={() => setDragOver(false)}
         onDrop={onDrop}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') fichierRef.current?.click();
-        }}
       >
         {apercu ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={apercu} alt="" className="h-20 w-20 rounded-full object-cover ring-2 ring-gold" />
+          <div className="flex flex-col items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={apercu}
+              alt="Aperçu"
+              className="h-24 w-24 rounded-full object-cover ring-2 ring-gold transition-transform"
+              style={{ transform: `rotate(${rotation}deg)` }}
+            />
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-white px-3 text-sm font-semibold text-indigo"
+                onClick={() => setRotation((r) => (r + 90) % 360)}
+              >
+                <RotateCcw className="h-4 w-4" />
+                Tourner
+              </button>
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-white px-3 text-sm font-semibold text-indigo"
+                onClick={() => galleryRef.current?.click()}
+                disabled={envoiPhoto}
+              >
+                Changer
+              </button>
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 text-sm font-semibold text-rose-700"
+                onClick={retirer}
+              >
+                <X className="h-4 w-4" />
+                Retirer
+              </button>
+            </div>
+          </div>
         ) : (
-          <Upload className="h-7 w-7 text-indigo" />
+          <div className="space-y-3">
+            <p className="text-center text-sm font-semibold text-indigo">
+              {envoiPhoto ? 'Envoi et compression…' : 'Choisissez une photo'}
+            </p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                disabled={envoiPhoto}
+                onClick={() => cameraRef.current?.click()}
+                className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-indigo px-4 text-sm font-bold text-white transition hover:bg-navy disabled:opacity-50"
+              >
+                <Camera className="h-5 w-5" />
+                Prendre une photo
+              </button>
+              <button
+                type="button"
+                disabled={envoiPhoto}
+                onClick={() => galleryRef.current?.click()}
+                className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 text-sm font-bold text-indigo transition hover:bg-cotton disabled:opacity-50"
+              >
+                <ImageIcon className="h-5 w-5" />
+                Choisir dans la galerie
+              </button>
+            </div>
+            <p className="text-center text-xs text-muted">
+              Ou glissez-déposez une image ici
+            </p>
+          </div>
         )}
-        <span className="text-sm font-semibold text-indigo">
-          {envoiPhoto ? 'Envoi…' : apercu ? 'Changer la photo' : 'Cliquez ou déposez une photo'}
-        </span>
+
+        {/* Caméra (mobile) */}
         <input
-          ref={fichierRef}
+          ref={cameraRef}
           type="file"
           accept="image/*"
           capture="environment"
+          className="hidden"
+          onChange={(e) => void traiter(e.target.files?.[0])}
+        />
+        {/* Galerie — sans capture pour ouvrir le sélecteur de fichiers */}
+        <input
+          ref={galleryRef}
+          type="file"
+          accept="image/*"
           className="hidden"
           onChange={(e) => void traiter(e.target.files?.[0])}
         />

@@ -10,10 +10,11 @@ import { cn } from '@/lib/utils';
 
 const LINKS = [
   { href: '/#accueil', label: 'Accueil' },
-  { href: '/#histoire', label: 'Notre Histoire' },
+  { href: '/histoire', label: 'Notre Histoire' },
+  { href: '/succession', label: 'Succession' },
+  { href: '/actualites', label: 'Actualités' },
   { href: '/#apropos', label: 'À Propos' },
   { href: '/register', label: 'Contribuer' },
-  { href: '/#feedback', label: 'Feedback' },
 ];
 
 export default function Navbar() {

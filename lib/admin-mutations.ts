@@ -118,6 +118,8 @@ export function champsPersonne(body: Record<string, unknown>): Record<string, un
   siPresent(body, 'pays', (v) => texte(v) ?? 'Cameroun', p);
   siPresent(body, 'profession', texte, p);
   siPresent(body, 'anecdote', texte, p);
+  siPresent(body, 'biographie', texte, p);
+  siPresent(body, 'origine_famille', texte, p);
   siPresent(body, 'est_soi_meme', (v) => booleen(v, true), p);
   siPresent(body, 'rempli_par', texte, p);
   siPresent(body, 'rempli_par_tel', texte, p);
@@ -144,6 +146,8 @@ export function champsUnion(body: Record<string, unknown>): Record<string, unkno
   siPresent(body, 'annee_mariage', entier, p);
   siPresent(body, 'branch_id', texte, p);
   siPresent(body, 'note', texte, p);
+  siPresent(body, 'biographie_epouse', texte, p);
+  siPresent(body, 'periode_mariage', texte, p);
   siPresent(body, 'statut', (v) => (typeof v === 'string' && STATUTS_UNION.has(v) ? v : undefined), p);
   if (p.statut === undefined) delete p.statut;
   return p;
