@@ -2,7 +2,8 @@ import { cn } from '@/lib/utils';
 
 export function inputClass(hasError?: boolean) {
   return cn(
-    'w-full min-h-12 rounded-xl border bg-white px-4 text-base text-ink appearance-none',
+    'w-full min-h-12 max-w-full rounded-xl border bg-white px-4 text-base text-ink appearance-none',
+    'scroll-mt-28',
     'focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30',
     hasError ? 'border-gold-hover' : 'border-border'
   );
@@ -22,14 +23,14 @@ export function Field({
   hint?: string;
 }) {
   return (
-    <div>
+    <div className="w-full min-w-0 scroll-mt-28">
       <label className="mb-2 block text-sm font-semibold text-indigo">
         {label}
         {required && <span className="text-gold-hover"> *</span>}
         {hint && <span className="mt-0.5 block text-xs font-normal text-muted">{hint}</span>}
       </label>
       {children}
-      {error && <p className="mt-1.5 text-sm text-gold-hover">{error}</p>}
+      {error && <p className="mt-1.5 text-sm text-gold-hover" role="alert">{error}</p>}
     </div>
   );
 }

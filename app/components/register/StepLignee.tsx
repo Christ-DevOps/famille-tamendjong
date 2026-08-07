@@ -161,11 +161,11 @@ export default function StepLignee({
         <textarea className={cn(inputClass(), 'min-h-24 py-3')} {...register('anecdote')} />
       </Field>
 
-      <div className="flex gap-3 pt-1">
-        <Button type="button" variant="ghost" className="flex-1" disabled={isSubmitting} onClick={onBack}>
+      <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+        <Button type="button" variant="ghost" className="w-full sm:flex-1" disabled={isSubmitting} onClick={onBack}>
           ← Précédent
         </Button>
-        <Button type="submit" className="flex-[1.4]" size="lg" disabled={isSubmitting || envoiPhoto}>
+        <Button type="submit" className="w-full sm:flex-[1.4]" size="lg" disabled={isSubmitting || envoiPhoto}>
           {isSubmitting ? (
             <>
               <Loader2 className="h-5 w-5 animate-spin" />

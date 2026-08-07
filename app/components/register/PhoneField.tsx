@@ -22,9 +22,9 @@ export default function PhoneField({
 }: Props) {
   return (
     <Field label={label} hint={hint ?? 'Indicatif modifiable pour la diaspora'}>
-      <div className="flex gap-2">
+      <div className="grid grid-cols-[minmax(5.5rem,7.5rem)_minmax(0,1fr)] gap-2 sm:grid-cols-[8.5rem_minmax(0,1fr)]">
         <select
-          className={`${inputClass()} w-[9.5rem] shrink-0 px-2`}
+          className={`${inputClass()} min-w-0 px-2 sm:px-3`}
           value={indicatif}
           onChange={(e) => onIndicatif(e.target.value)}
           aria-label="Indicatif pays"
@@ -38,7 +38,8 @@ export default function PhoneField({
         <input
           type="tel"
           inputMode="tel"
-          className={inputClass()}
+          autoComplete="tel-national"
+          className={`${inputClass()} min-w-0`}
           placeholder="6 XX XX XX XX"
           value={numero}
           onChange={(e) => onNumero(e.target.value.replace(/[^\d\s]/g, ''))}
