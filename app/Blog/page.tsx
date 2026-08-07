@@ -1,9 +1,6 @@
-import React from 'react'
+import { redirect } from 'next/navigation';
 
-function page() {
-  return (
-    <div>page</div>
-  )
+/** Ancienne route stub — redirige vers le Centre d'actualités. */
+export default function BlogRedirect() {
+  redirect('/actualites');
 }
-
-export default page

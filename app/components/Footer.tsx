@@ -3,10 +3,11 @@ import Logo from './Logo';
 
 const LINKS = [
   { href: '/#accueil', label: 'Accueil' },
-  { href: '/#histoire', label: 'Notre Histoire' },
+  { href: '/histoire', label: 'Notre Histoire' },
+  { href: '/succession', label: 'Succession' },
+  { href: '/actualites', label: 'Actualités' },
   { href: '/#apropos', label: 'À Propos' },
   { href: '/register', label: "Rejoindre l'Arbre Familial" },
-  { href: '/#feedback', label: 'Feedback' },
 ];
 
 export default function Footer() {

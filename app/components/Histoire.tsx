@@ -82,6 +82,15 @@ export default function Histoire() {
           « Nous ne sommes pas seulement les héritiers de notre histoire ; nous en sommes également
           les gardiens. »
         </blockquote>
+
+        <div className="mt-10 text-center">
+          <a
+            href="/histoire"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-indigo px-5 text-sm font-bold text-white hover:bg-navy"
+          >
+            Explorer l&apos;histoire complète →
+          </a>
+        </div>
       </div>
     </section>
   );
