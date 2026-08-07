@@ -151,9 +151,10 @@ export default function Lignees({
               </p>
             )}
 
-            <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
               <button
                 className="mini"
+                style={{ minHeight: 48, width: '100%' }}
                 onClick={() =>
                   onOuvrirFiche(null, {
                     pere_id: u.epoux_id,
@@ -165,12 +166,12 @@ export default function Lignees({
               >
                 + Ajouter un enfant de cette épouse
               </button>
-              <label style={{ fontSize: 14, color: 'var(--ndop-500)' }}>
+              <label className="flex min-h-12 items-center gap-2 text-sm text-[var(--ndop-500)] sm:w-auto">
                 Rang
                 <input
                   type="number" min={1} max={20} defaultValue={u.rang ?? ''}
                   onBlur={(e) => e.target.value !== String(u.rang ?? '') && changerRang(u.id, e.target.value)}
-                  style={{ width: 70, minHeight: 40, marginLeft: 8, display: 'inline-block' }}
+                  className="w-20 min-h-12"
                 />
               </label>
             </div>
@@ -179,9 +180,15 @@ export default function Lignees({
       })}
 
       {unions.length === 0 && (
-        <p style={{ color: 'var(--ndop-500)' }}>
-          Aucun mariage enregistré. Lancez d’abord migration-complete.sql.
-        </p>
+        <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-5 py-10 text-center">
+          <p className="text-base font-semibold text-slate-700">Aucun mariage enregistré</p>
+          <p className="mt-1 text-sm text-slate-500">
+            Ajoutez une épouse pour commencer à structurer les lignées.
+          </p>
+          <button className="mini mt-4" style={{ minHeight: 48 }} onClick={() => setOuvert(true)}>
+            + Ajouter une épouse
+          </button>
+        </div>
       )}
     </div>
   );

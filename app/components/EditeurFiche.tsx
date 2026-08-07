@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   estFemme,
   estHomme,
@@ -46,6 +46,12 @@ export default function EditeurFiche({
   const [apercu, setApercu] = useState<string>(fiche?.photo_url ?? '');
   const fichierRef = useRef<HTMLInputElement>(null);
   const creation = !fiche;
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, []);
 
   const set = (k: string, v: any) => setF((p) => ({ ...p, [k]: v }));
 
@@ -166,11 +172,12 @@ export default function EditeurFiche({
 
   return (
     <div className="voile" onClick={(e) => e.target === e.currentTarget && onFerme()}>
-      <div className="tiroir">
+      <div className="tiroir" role="dialog" aria-modal="true" aria-label={creation ? 'Nouvelle fiche' : 'Éditer la fiche'}>
         <div className="tiroir-entete">
-          <h2>{creation ? 'Nouvelle fiche' : `${f.nom} ${f.prenoms ?? ''}`}</h2>
+          <h2 className="tiroir-titre">{creation ? 'Nouvelle fiche' : `${f.nom} ${f.prenoms ?? ''}`}</h2>
           <button className="fermer" onClick={onFerme} aria-label="Fermer">×</button>
         </div>
+        <div className="tiroir-corps">
 
         {erreur && <div className="erreur">{erreur}</div>}
 
@@ -423,15 +430,18 @@ export default function EditeurFiche({
             </select>
           </div>
         </section>
+        </div>
 
-        <button className="principal" onClick={() => void enregistrer()} disabled={envoi || envoiPhoto}>
-          {envoi ? 'Enregistrement…' : creation ? 'Créer la fiche' : 'Enregistrer les modifications'}
-        </button>
-        {!creation && (
-          <button className="secondaire" style={{ color: 'var(--kola)' }} onClick={() => void supprimer()} disabled={envoi}>
-            Supprimer cette fiche
+        <div className="tiroir-actions">
+          <button className="principal" onClick={() => void enregistrer()} disabled={envoi || envoiPhoto}>
+            {envoi ? 'Enregistrement…' : creation ? 'Créer la fiche' : 'Enregistrer les modifications'}
           </button>
-        )}
+          {!creation && (
+            <button className="secondaire" style={{ color: 'var(--kola)' }} onClick={() => void supprimer()} disabled={envoi}>
+              Supprimer cette fiche
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

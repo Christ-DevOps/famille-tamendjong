@@ -24,7 +24,7 @@ export default function SuccessModal({
 }: Props) {
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-indigo-deep/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-stretch justify-center bg-indigo-deep/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       role="dialog"
@@ -32,20 +32,20 @@ export default function SuccessModal({
       aria-labelledby="merci-titre"
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-xl"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center shadow-xl sm:h-auto sm:rounded-3xl sm:p-8"
       >
         <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-success/10 text-success">
           <CheckCircle2 className="h-12 w-12" strokeWidth={1.5} />
         </div>
-        <h2 id="merci-titre" className="text-2xl font-bold text-indigo">
+        <h2 id="merci-titre" className="text-2xl font-bold text-indigo sm:text-3xl">
           Merci {prenom?.trim()} {nom?.trim()}
         </h2>
         <p className="mt-2 inline-block rounded-full bg-indigo-soft px-4 py-1.5 text-sm font-semibold text-indigo">
           {libelle} de {ANCETRE}
         </p>
-        <p className="mt-4 text-ink/80">
+        <p className="mt-4 text-base text-ink/80">
           Votre participation contribue à préserver l&apos;histoire de la famille Tamendjong.
         </p>
         <p className="mt-3 text-sm font-medium text-muted">
@@ -53,7 +53,7 @@ export default function SuccessModal({
           <br />
           Bonne réunion familiale.
         </p>
-        <div className="mt-8 flex flex-col gap-3">
+        <div className="mt-auto flex flex-col gap-3 pt-8">
           {onContinue && (
             <Button type="button" size="lg" className="w-full" onClick={onContinue}>
               Enregistrer une autre personne

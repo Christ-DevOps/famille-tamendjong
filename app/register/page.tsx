@@ -197,7 +197,7 @@ export default function RegisterPage() {
     <div className="min-h-dvh bg-cotton ndop-pattern">
       <Navbar />
 
-      <main className="mx-auto max-w-xl px-4 py-8 sm:py-12">
+      <main className="mx-auto w-full max-w-xl px-3 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4 sm:px-4 sm:py-12">
         <AnimatePresence mode="wait">
           {!succes && (
             <motion.div
@@ -205,12 +205,13 @@ export default function RegisterPage() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="rounded-3xl border border-border bg-white p-6 shadow-[0_12px_40px_rgba(11,27,77,0.08)] sm:p-8"
+              className="w-full min-w-0 rounded-2xl border border-border bg-white p-4 shadow-[0_12px_40px_rgba(11,27,77,0.08)] sm:rounded-3xl sm:p-8"
             >
               <div className="mb-5 flex items-start gap-3">
-                <Logo size={44} />
-                <div>
-                  <h1 className="text-2xl font-bold text-indigo sm:text-3xl">
+                <Logo size={40} className="shrink-0 sm:hidden" />
+                <Logo size={44} className="hidden shrink-0 sm:block" />
+                <div className="min-w-0">
+                  <h1 className="text-xl font-bold leading-tight text-indigo sm:text-2xl md:text-3xl">
                     {etape === 1 ? "Identité" : "Lignée familiale"}
                   </h1>
                   <p className="mt-1 text-sm text-muted">
@@ -227,7 +228,23 @@ export default function RegisterPage() {
               />
               <ProgressBar etape={etape} />
 
-              <form onSubmit={handleSubmit(onSubmit)} noValidate>
+              <form
+                onSubmit={handleSubmit(onSubmit)}
+                noValidate
+                className="w-full min-w-0 space-y-0"
+                onFocusCapture={(e) => {
+                  const el = e.target as HTMLElement;
+                  if (
+                    el instanceof HTMLInputElement ||
+                    el instanceof HTMLTextAreaElement ||
+                    el instanceof HTMLSelectElement
+                  ) {
+                    window.setTimeout(() => {
+                      el.scrollIntoView({ block: "center", behavior: "smooth" });
+                    }, 180);
+                  }
+                }}
+              >
                 {/* Piège à robots : masqué à tout le monde, y compris les
                     lecteurs d'écran (aria-hidden + tabIndex=-1). Un robot qui
                     remplit aveuglément tous les champs le remplira ; un
